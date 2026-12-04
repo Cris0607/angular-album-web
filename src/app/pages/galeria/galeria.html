@@ -1,0 +1,66 @@
+<h1 class="h3 mb-4">Galería de fotos</h1>
+
+<form class="d-flex gap-2 mb-4" (ngSubmit)="cargar()">
+  <input
+    class="form-control"
+    type="search"
+    name="busqueda"
+    placeholder="Buscar fotos..."
+    [(ngModel)]="busqueda"
+  />
+
+  <button class="btn btn-primary" type="submit">
+    Buscar
+  </button>
+</form>
+
+@if (error()) {
+  <div class="alert alert-danger">
+    {{ error() }}
+  </div>
+} @else if (cargando()) {
+  <p>Cargando fotos...</p>
+} @else {
+  <p class="text-muted">
+    {{ total() }} fotos encontradas
+  </p>
+
+  <div class="row g-3">
+    @for (foto of fotos(); track foto.id) {
+      <div class="col-sm-6 col-lg-3">
+        <div class="card h-100 shadow-sm">
+
+          <img
+            [src]="foto.ruta"
+            class="card-img-top"
+            [alt]="foto.titulo"
+          />
+
+          <div class="card-body">
+            <h3 class="h6">
+              {{ foto.titulo }} · {{ foto.calificacion }}
+            </h3>
+
+            @for (e of foto.etiquetas; track e.id) {
+              <span class="badge text-bg-secondary me-1">
+                {{ e.texto }}
+              </span>
+            }
+          </div>
+
+          @if (auth.autenticado()) {
+            <button
+              class="btn btn-sm btn-outline-danger m-2"
+              (click)="eliminar(foto)"
+            >
+              Eliminar
+            </button>
+          }
+
+        </div>
+      </div>
+    } @empty {
+      <p>No hay fotos.</p>
+    }
+  </div>
+}

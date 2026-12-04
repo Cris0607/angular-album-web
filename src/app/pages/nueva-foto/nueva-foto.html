@@ -1,0 +1,80 @@
+<h1 class="h3 mb-4">Nueva foto</h1>
+
+<form
+  class="card p-4 shadow-sm"
+  style="max-width: 600px"
+  (ngSubmit)="guardar()"
+>
+  <div class="mb-3">
+    <label for="titulo" class="form-label">
+      Título
+    </label>
+
+    <input
+      id="titulo"
+      name="titulo"
+      class="form-control"
+      type="text"
+      [(ngModel)]="titulo"
+    />
+  </div>
+
+  <div class="mb-3">
+    <label for="ruta" class="form-label">
+      URL de la imagen
+    </label>
+
+    <input
+      id="ruta"
+      name="ruta"
+      class="form-control"
+      type="text"
+      placeholder="https://..."
+      [(ngModel)]="ruta"
+    />
+  </div>
+
+  <div class="mb-3">
+    <label for="calificacion" class="form-label">
+      Calificación (0 a 5)
+    </label>
+
+    <input
+      id="calificacion"
+      name="calificacion"
+      class="form-control"
+      type="number"
+      step="0.1"
+      [(ngModel)]="calificacion"
+    />
+  </div>
+
+  <div class="mb-3">
+    <label for="etiquetas" class="form-label">
+      Etiquetas separadas por comas
+    </label>
+
+    <input
+      id="etiquetas"
+      name="etiquetas"
+      class="form-control"
+      type="text"
+      placeholder="playa, naturaleza, viajes"
+      [(ngModel)]="etiquetas"
+    />
+  </div>
+
+  @if (errores().length > 0) {
+    <div class="alert alert-danger">
+      <ul class="mb-0">
+        @for (error of errores(); track $index) {
+          <li>{{ error }}</li>
+        }
+      </ul>
+    </div>
+  }
+
+  <button class="btn btn-primary" type="submit">
+    Guardar foto
+  </button>
+</form>
