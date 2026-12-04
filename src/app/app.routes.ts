@@ -4,6 +4,7 @@ import { authGuard } from './core/auth-guard';
 import { Galeria } from './pages/galeria/galeria';
 import { Login } from './pages/login/login';
 import { NuevaFoto } from './pages/nueva-foto/nueva-foto';
+import { Registro } from './pages/registro/registro';
 
 export const routes: Routes = [
   {
@@ -13,6 +14,10 @@ export const routes: Routes = [
   {
     path: 'login',
     component: Login,
+  },
+  {
+    path: 'registro',
+    component: Registro,
   },
   {
     path: 'fotos/nueva',

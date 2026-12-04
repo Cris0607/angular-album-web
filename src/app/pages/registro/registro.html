@@ -1,0 +1,93 @@
+<form
+  class="card p-4 mx-auto mt-5 shadow-sm"
+  style="max-width: 440px"
+  (ngSubmit)="registrar()"
+>
+  <h2 class="h4 mb-4">Crear cuenta</h2>
+
+  <div class="mb-3">
+    <label for="nombre" class="form-label">
+      Nombre
+    </label>
+
+    <input
+      id="nombre"
+      name="nombre"
+      class="form-control"
+      type="text"
+      placeholder="Tu nombre"
+      autocomplete="name"
+      [(ngModel)]="nombre"
+    />
+  </div>
+
+  <div class="mb-3">
+    <label for="email" class="form-label">
+      Correo electrónico
+    </label>
+
+    <input
+      id="email"
+      name="email"
+      class="form-control"
+      type="email"
+      placeholder="correo@ejemplo.com"
+      autocomplete="email"
+      [(ngModel)]="email"
+    />
+  </div>
+
+  <div class="mb-3">
+    <label for="password" class="form-label">
+      Contraseña
+    </label>
+
+    <input
+      id="password"
+      name="password"
+      class="form-control"
+      type="password"
+      placeholder="Mínimo 8 caracteres"
+      autocomplete="new-password"
+      [(ngModel)]="password"
+    />
+  </div>
+
+  <div class="mb-3">
+    <label for="confirmarPassword" class="form-label">
+      Confirmar contraseña
+    </label>
+
+    <input
+      id="confirmarPassword"
+      name="confirmarPassword"
+      class="form-control"
+      type="password"
+      autocomplete="new-password"
+      [(ngModel)]="confirmarPassword"
+    />
+  </div>
+
+  @if (errores().length > 0) {
+    <div class="alert alert-danger">
+      <ul class="mb-0">
+        @for (error of errores(); track $index) {
+          <li>{{ error }}</li>
+        }
+      </ul>
+    </div>
+  }
+
+  <button
+    class="btn btn-primary w-100"
+    type="submit"
+    [disabled]="enviando()"
+  >
+    {{ enviando() ? 'Registrando...' : 'Registrarse' }}
+  </button>
+
+  <p class="text-center mt-3 mb-0">
+    ¿Ya tienes una cuenta?
+    <a routerLink="/login">Iniciar sesión</a>
+  </p>
+</form>

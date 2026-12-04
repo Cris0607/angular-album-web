@@ -1,5 +1,6 @@
 import {
   Component,
+  computed,
   inject,
   OnInit,
   signal,
@@ -26,6 +27,19 @@ export class Galeria implements OnInit {
   protected busqueda = signal('');
   protected error = signal('');
 
+  // Paginación
+  protected pagina = signal(1);
+  protected limite = signal(12);
+
+  protected totalPaginas = computed(() =>
+    Math.max(
+      1,
+      Math.ceil(this.total() / this.limite()),
+    ),
+  );
+
+  private filtroBusqueda = '';
+
   ngOnInit() {
     this.cargar();
   }
@@ -36,13 +50,23 @@ export class Galeria implements OnInit {
 
     this.fotosService
       .listar({
-        q: this.busqueda(),
-        limit: 12,
+        q: this.filtroBusqueda,
+        page: this.pagina(),
+        limit: this.limite(),
       })
       .subscribe({
-        next: (pagina) => {
-          this.fotos.set(pagina.data);
-          this.total.set(pagina.total);
+        next: (respuesta) => {
+          this.fotos.set(respuesta.data);
+          this.total.set(respuesta.total);
+          this.pagina.set(respuesta.page);
+          this.limite.set(respuesta.limit);
+
+          if (this.pagina() > this.totalPaginas()) {
+            this.pagina.set(this.totalPaginas());
+            this.cargar();
+            return;
+          }
+
           this.cargando.set(false);
         },
         error: () => {
@@ -52,14 +76,70 @@ export class Galeria implements OnInit {
       });
   }
 
+  buscar() {
+    this.filtroBusqueda = this.busqueda().trim();
+    this.pagina.set(1);
+    this.cargar();
+  }
+
+  anterior() {
+    if (this.pagina() > 1) {
+      this.pagina.update((pagina) => pagina - 1);
+      this.cargar();
+    }
+  }
+
+  siguiente() {
+    if (this.pagina() < this.totalPaginas()) {
+      this.pagina.update((pagina) => pagina + 1);
+      this.cargar();
+    }
+  }
+
+  actualizarCalificacion(
+    foto: Foto,
+    valor: string,
+  ) {
+    const calificacion = Number(valor);
+
+    if (
+      valor.trim() === '' ||
+      !Number.isFinite(calificacion) ||
+      calificacion < 0 ||
+      calificacion > 5
+    ) {
+      alert('La calificación debe estar entre 0 y 5');
+      return;
+    }
+
+    this.fotosService
+      .actualizarCalificacion(foto.id, calificacion)
+      .subscribe({
+        next: (actualizada) => {
+          this.fotos.update((lista) =>
+            lista.map((f) =>
+              f.id === actualizada.id
+                ? actualizada
+                : f,
+            ),
+          );
+
+          alert('Calificación actualizada correctamente');
+        },
+        error: (e) => {
+          alert(
+            e.status === 403
+              ? 'Solo el autor o un administrador puede editar esta foto'
+              : 'Error al actualizar la calificación',
+          );
+        },
+      });
+  }
+
   eliminar(foto: Foto) {
     this.fotosService.eliminar(foto.id).subscribe({
       next: () => {
-        this.fotos.update((lista) =>
-          lista.filter((f) => f.id !== foto.id),
-        );
-
-        this.total.update((total) => total - 1);
+        this.cargar();
       },
       error: (e) =>
         alert(

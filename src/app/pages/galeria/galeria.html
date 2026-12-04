@@ -1,6 +1,6 @@
 <h1 class="h3 mb-4">Galería de fotos</h1>
 
-<form class="d-flex gap-2 mb-4" (ngSubmit)="cargar()">
+<form class="d-flex gap-2 mb-4" (ngSubmit)="buscar()">
   <input
     class="form-control"
     type="search"
@@ -9,7 +9,11 @@
     [(ngModel)]="busqueda"
   />
 
-  <button class="btn btn-primary" type="submit">
+  <button
+    class="btn btn-primary"
+    type="submit"
+    [disabled]="cargando()"
+  >
     Buscar
   </button>
 </form>
@@ -22,7 +26,8 @@
   <p>Cargando fotos...</p>
 } @else {
   <p class="text-muted">
-    {{ total() }} fotos encontradas
+    {{ total() }}
+    {{ total() === 1 ? 'foto encontrada' : 'fotos encontradas' }}
   </p>
 
   <div class="row g-3">
@@ -46,6 +51,44 @@
                 {{ e.texto }}
               </span>
             }
+
+            @if (foto.autor) {
+              <p class="small text-muted mt-2 mb-0">
+                Autor: {{ foto.autor.nombre }}
+              </p>
+            }
+
+            @if (auth.autenticado()) {
+              <hr />
+
+              <label class="form-label small">
+                Editar calificación
+              </label>
+
+              <div class="input-group input-group-sm">
+                <input
+                  #nuevaCalificacion
+                  type="number"
+                  class="form-control"
+                  min="0"
+                  max="5"
+                  step="0.1"
+                  [value]="foto.calificacion"
+                  [attr.aria-label]="'Calificación de ' + foto.titulo"
+                />
+
+                <button
+                  type="button"
+                  class="btn btn-outline-primary"
+                  (click)="actualizarCalificacion(
+                    foto,
+                    nuevaCalificacion.value
+                  )"
+                >
+                  Guardar
+                </button>
+              </div>
+            }
           </div>
 
           @if (auth.autenticado()) {
@@ -63,4 +106,33 @@
       <p>No hay fotos.</p>
     }
   </div>
+
+  @if (total() > 0) {
+    <nav
+      class="d-flex justify-content-center align-items-center gap-3 mt-4"
+      aria-label="Paginación de fotografías"
+    >
+      <button
+        type="button"
+        class="btn btn-outline-primary"
+        [disabled]="pagina() === 1"
+        (click)="anterior()"
+      >
+        Anterior
+      </button>
+
+      <span class="text-muted">
+        Página {{ pagina() }} de {{ totalPaginas() }}
+      </span>
+
+      <button
+        type="button"
+        class="btn btn-outline-primary"
+        [disabled]="pagina() >= totalPaginas()"
+        (click)="siguiente()"
+      >
+        Siguiente
+      </button>
+    </nav>
+  }
 }

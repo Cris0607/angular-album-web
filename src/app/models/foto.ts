@@ -3,6 +3,11 @@ export interface Etiqueta {
   texto: string;
 }
 
+export interface Autor {
+  id: number;
+  nombre: string;
+}
+
 export interface Foto {
   id: number;
   titulo: string;
@@ -10,6 +15,7 @@ export interface Foto {
   calificacion: number;
   ruta: string;
   etiquetas: Etiqueta[];
+  autor?: Autor | null;
 }
 
 export interface Pagina<T> {
