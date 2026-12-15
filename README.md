@@ -1,59 +1,69 @@
-# TallerAngular
+# Photo Album · Angular frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.8.
+Browse, search, and manage a photo collection through an Angular single-page app. The gallery is public; signing in unlocks photo submission and editing actions backed by the NestJS API.
 
-## Development server
+**Stack** · Angular 22.1 · TypeScript 6.0 · RxJS 7.8 · Angular Router · Angular Forms
 
-To start a local development server, run:
+[Backend repository](https://github.com/Cris0607/nestjs-album-api) · [Compatible backend feature branch](https://github.com/Cris0607/nestjs-album-api/tree/feature/swagger-testing-deployment)
 
-```bash
-ng serve
+## Project status
+
+This guide describes `feature/production-deployment` at `77e9ff8` and documentation branches based on it. The default `main` branch still contains the initial Angular scaffold. The compatible backend implementation is on `feature/swagger-testing-deployment`.
+
+### What you can try
+
+1. Open the gallery and navigate between pages or search by photo title.
+2. Register, sign in, and open **New photo**. Enter an image URL and the photo's metadata.
+3. Change a rating as the photo owner or an administrator. Deletion requires an administrator.
+
+The signed-in gallery exposes management controls. The API enforces ownership and role permissions and the UI reports rejected operations.
+
+## How it works
+
+```mermaid
+flowchart LR
+    Router[Angular Router] --> Pages[Gallery and account pages]
+    Pages --> Services[Photo and authentication services]
+    Services --> HTTP[HttpClient and JWT interceptor]
+    HTTP --> API[NestJS REST API]
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Angular signals track gallery state, including the current page and loading status. Services use `HttpClient` and RxJS for requests and error handling. The **`/fotos/nueva`** route uses `authGuard` to redirect signed-out visitors to `/login`. After login, the authentication service stores the JWT in `localStorage` and the HTTP interceptor attaches it as a bearer token. A `401` on a request made with a token clears the session.
 
-## Code scaffolding
+| Path | Responsibility |
+| --- | --- |
+| [`src/app/pages/`](src/app/pages) | Gallery, registration, sign-in, and new-photo screens |
+| [`src/app/core/`](src/app/core) | Authentication guard and HTTP interceptor |
+| [`src/app/services/`](src/app/services) | Photo and authentication requests |
+| [`src/app/models/`](src/app/models) | Types for photo data and paginated responses |
+| [`src/environments/`](src/environments) | Build-time API base URLs |
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Run locally
 
-```bash
-ng generate component component-name
+Use Node.js **24.15 or newer in the 24.x line**, with npm. The repository declares npm 11.13.0. Follow the backend branch's setup guide and start the API on port 3000 before opening the gallery.
+
+```sh
+git clone --branch feature/production-deployment https://github.com/Cris0607/angular-album-web.git
+cd angular-album-web
+npm ci
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Open [http://localhost:4200](http://localhost:4200). The development configuration calls `http://localhost:3000/api`. If you change either origin, update `apiUrl` in `src/environments/environment.development.ts` and align `CORS_ORIGIN` in the backend.
 
-```bash
-ng generate --help
-```
+## Build and deploy
 
-## Building
+Configure `apiUrl` in `src/environments/environment.ts` to point to your deployed API, including the `/api` prefix. Angular embeds the URL at build time, so keep credentials out of both environment files. Register the final frontend origin in the API's CORS configuration.
 
-To build the project run:
+Run `npm run build` and serve `dist/album-web/browser/` from a static host. Configure an `index.html` fallback for client-side routes so direct visits to paths such as `/login` work. The production file contains a Render API URL, but a live frontend demo is pending verification.
 
-```bash
-ng build
-```
+| Command | Purpose |
+| --- | --- |
+| `npm start` | Run the Angular development server |
+| `npm run build` | Create the production build |
+| `npm run watch` | Rebuild using the development configuration |
+| `npm test` | Invokes `ng test`. The workspace currently needs a test target and frontend specs before this is usable as a test suite. |
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+For a local smoke test, check gallery pagination, registration, protected-route redirection, and the first authenticated photo submission against the running backend.
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+**Author** · [Cristhian Guamán](https://github.com/Cris0607)
