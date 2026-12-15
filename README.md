@@ -40,11 +40,9 @@ Angular signals track gallery state, including the current page and loading stat
 
 ## Run locally
 
-Use Node.js **24.15 or newer in the 24.x line**, with npm. The repository declares npm 11.13.0. Follow the backend branch's setup guide and start the API on port 3000 before opening the gallery.
+Use Node.js **24.15 or newer in the 24.x line**, with npm. The repository declares npm 11.13.0. Run these commands from the frontend repository root and start a local test API on port 3000 before opening the gallery.
 
 ```sh
-git clone --branch feature/production-deployment https://github.com/Cris0607/angular-album-web.git
-cd angular-album-web
 npm ci
 npm start
 ```
@@ -62,8 +60,8 @@ Run `npm run build` and serve `dist/album-web/browser/` from a static host. Conf
 | `npm start` | Run the Angular development server |
 | `npm run build` | Create the production build |
 | `npm run watch` | Rebuild using the development configuration |
-| `npm test` | Invokes `ng test`. The workspace currently needs a test target and frontend specs before this is usable as a test suite. |
+| `npm test -- --watch=false` | Run the Angular/Vitest suite with a simulated HTTP backend. |
 
-For a local smoke test, check gallery pagination, registration, protected-route redirection, and the first authenticated photo submission against the running backend.
+The suite checks registration and automatic login, protected-route redirection, login feedback for rejected credentials or an unavailable API, and the gallery error state. For a browser check against a local test API, start the app in development mode and verify gallery pagination, registration, sign-in, and access to `/fotos/nueva` while signed out and signed in.
 
 **Author** · [Cristhian Guamán](https://github.com/Cris0607)

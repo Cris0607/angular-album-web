@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
@@ -25,9 +26,11 @@ export class Login {
       .login(this.email(), this.password())
       .subscribe({
         next: () => this.router.navigate(['/']),
-        error: () =>
+        error: (error: HttpErrorResponse) =>
           this.error.set(
-            'Correo o contraseña incorrectos',
+            error.status === 401
+              ? 'Correo o contraseña incorrectos'
+              : 'No se pudo iniciar sesión. Intenta de nuevo.',
           ),
       });
   }
